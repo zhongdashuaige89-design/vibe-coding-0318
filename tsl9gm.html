@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TESLA - THE FUTURE ARCHIVE</title>
+    <style>
+        /* ================= 核心设计语言 ================= */
+        :root {
+            --tesla-red: #e82127;
+            --bg-dark: #020202;
+            --glass: rgba(255, 255, 255, 0.05);
+            --border: rgba(255, 255, 255, 0.1);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body, html {
+            font-family: 'Inter', -apple-system, sans-serif;
+            background-color: var(--bg-dark);
+            color: #fff;
+            scroll-snap-type: y mandatory;
+            overflow-x: hidden;
+            height: 100vh;
+        }
+
+        ::-webkit-scrollbar { width: 0; }
+
+        .section {
+            height: 100vh;
+            width: 100vw;
+            scroll-snap-align: start;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* 文字淡入动画 */
+        .fade-up {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.8s cubic-bezier(0.2, 1, 0.2, 1);
+        }
+        .fade-up.visible { opacity: 1; transform: translateY(0); }
+
+        /* ================= P1: LOGO ================= */
+        .logo-text {
+            font-size: clamp(3rem, 15vw, 10rem);
+            letter-spacing: 2rem;
+            font-weight: 200;
+            text-shadow: 0 0 40px rgba(232, 33, 39, 0.4);
+            margin-right: -2rem;
+        }
+
+        /* ================= P2 & P3: 通用样式 ================= */
+        .hero-title { font-size: 4rem; letter-spacing: 12px; margin-bottom: 10px; text-transform: uppercase;}
+        .hero-sub { font-size: 1rem; color: #888; letter-spacing: 4px; margin-bottom: 40px; }
+        
+        .btn-tech {
+            background: transparent;
+            border: 1px solid var(--border);
+            color: #fff;
+            padding: 15px 45px;
+            letter-spacing: 4px;
+            cursor: pointer;
+            transition: 0.4s;
+            font-size: 0.8rem;
+        }
+        .btn-tech:hover {
+            border-color: var(--tesla-red);
+            box-shadow: 0 0 25px rgba(232, 33, 39, 0.3);
+        }
+
+        /* ================= P4: 车型网格 ================= */
+        .fleet-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            width: 90%;
+            max-width: 1100px;
+        }
+
+        .car-card {
+            height: 240px;
+            background: #080808;
+            border: 1px solid var(--border);
+            position: relative;
+            cursor: pointer;
+            overflow: hidden;
+            display: flex;
+            align-items: flex-end;
+            padding: 25px;
+            transition: 0.5s;
+        }
+
+        .car-thumb {
+            position: absolute;
+            top: 50%; left: 50%;
+            width: 120%;
+            transform: translate(-50%, -50%);
+            opacity: 0.3;
+            transition: 0.6s;
+            filter: grayscale(100%);
+        }
+
+        .car-card:hover .car-thumb { opacity: 0.8; filter: grayscale(0%); transform: translate(-50%, -50%) scale(1.05); }
+        .car-card:hover { border-color: var(--tesla-red); }
+        .car-card h3 { font-size: 1.8rem; letter-spacing: 3px; z-index: 2; font-weight: 300; }
+        .ct-card { grid-column: span 2; }
+
+        /* ================= 逻辑一：【马斯克&起源】的精致模态框 ================= */
+        .info-modal {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.85);
+            backdrop-filter: blur(20px);
+            display: none; justify-content: center; align-items: center; z-index: 2000;
+        }
+        .info-modal.active { display: flex; }
+        
+        .info-box {
+            width: 80%; max-width: 700px;
+            background: #0d0d0d;
+            border: 1px solid #222;
+            padding: 50px;
+            position: relative;
+        }
+        .info-box h2 { font-size: 2.5rem; color: var(--tesla-red); margin-bottom: 25px; letter-spacing: 5px; }
+        .info-box p { color: #aaa; line-height: 1.8; margin-bottom: 15px; font-size: 1rem; }
+        .close-btn { position: absolute; top: 20px; right: 30px; font-size: 2rem; cursor: pointer; color: #444; }
+
+        /* ================= 逻辑二：【车型展示】的全屏沉浸式页面 ================= */
+        .car-viewer {
+            position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+            background: #000;
+            display: none;
+            flex-direction: column;
+            z-index: 3000;
+            overflow-y: auto;
+        }
+        .car-viewer.active { display: flex; animation: slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1); }
+
+        /* 顶部大图区 */
+        .viewer-hero {
+            width: 100%;
+            height: 70vh;
+            background-size: contain; /* 保证车辆显示完整 */
+            background-repeat: no-repeat;
+            background-position: center bottom;
+            flex-shrink: 0;
+            padding-top: 100px;
+        }
+
+        /* 底部信息区 */
+        .viewer-footer {
+            width: 100%;
+            padding: 40px 10%;
+            text-align: center;
+        }
+        .viewer-name { font-size: 3.5rem; letter-spacing: 15px; margin-bottom: 40px; font-weight: 300; }
+
+        /* 参数矩阵 (参考你截图的布局) */
+        .spec-matrix {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+        .matrix-item { border-left: 1px solid #333; padding: 10px 0; }
+        .matrix-item:first-child { border-left: none; }
+        .matrix-val { font-size: 2rem; font-weight: bold; color: #fff; display: block; }
+        .matrix-label { font-size: 0.7rem; color: #666; text-transform: uppercase; margin-top: 10px; letter-spacing: 1px;}
+
+        @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+    </style>
+</head>
+<body>
+
+    <!-- 页面 1: LOGO -->
+    <section class="section">
+        <h1 class="logo-text fade-up">TESLA</h1>
+    </section>
+
+    <!-- 页面 2: 马斯克 -->
+    <section class="section">
+        <div class="fade-up">
+            <h2 class="hero-title">ELON MUSK</h2>
+            <p class="hero-sub">CHIEF DESIGNER & VISIONARY</p>
+            <button class="btn-tech" onclick="openInfo('musk')">DECRYPT PROFILE</button>
+        </div>
+    </section>
+
+    <!-- 页面 3: 起源 -->
+    <section class="section">
+        <div class="fade-up">
+            <h2 class="hero-title">THE ORIGIN</h2>
+            <p class="hero-sub">EST. 2003 / SUSTAINABLE ENERGY</p>
+            <button class="btn-tech" onclick="openInfo('origin')">ACCESS ARCHIVE</button>
+        </div>
+    </section>
+
+    <!-- 页面 4: 车型 -->
+    <section class="section">
+        <h2 class="fade-up" style="font-size: 2.5rem; margin-bottom: 40px; letter-spacing: 10px;">THE FLEET</h2>
+        <div class="fleet-grid fade-up">
+            <!-- 【更换车型缩略图链接处】 -->
+            <div class="car-card" onclick="openCar('s')">
+                <img src="https://images.unsplash.com/photo-1617788138017-80ad40651399?w=600" class="car-thumb">
+                <h3>MODEL S</h3>
+            </div>
+            <div class="car-card" onclick="openCar('3')">
+                <img src="https://images.unsplash.com/photo-1560958089-b8a1929cea89?w=600" class="car-thumb">
+                <h3>MODEL 3</h3>
+            </div>
+            <div class="car-card" onclick="openCar('x')">
+                <img src="https://images.unsplash.com/photo-1561580119-6462845b21a3?w=600" class="car-thumb">
+                <h3>MODEL X</h3>
+            </div>
+            <div class="car-card ct-card" onclick="openCar('ct')">
+                <img src="https://images.unsplash.com/photo-1559140701-14830121f4c5?w=1000" class="car-thumb">
+                <h3 style="letter-spacing: 10px;">CYBERTRUCK</h3>
+            </div>
+            <div class="car-card" onclick="openCar('y')">
+                <img src="https://images.unsplash.com/photo-1619767886558-efdc259cde1a?w=600" class="car-thumb">
+                <h3>MODEL Y</h3>
+            </div>
+        </div>
+    </section>
+
+    <!-- ================= 逻辑一：马斯克/起源 模态框容器 ================= -->
+    <div id="info-modal" class="info-modal">
+        <div class="info-box">
+            <span class="close-btn" onclick="closeAll()">&times;</span>
+            <div id="info-content"></div>
+        </div>
+    </div>
+
+    <!-- ================= 逻辑二：车型全屏展示容器 ================= -->
+    <div id="car-viewer" class="car-viewer">
+        <span class="close-btn" style="position:fixed; color:#fff; z-index:3100;" onclick="closeAll()">&times;</span>
+        <div id="car-hero" class="viewer-hero"></div>
+        <div class="viewer-footer">
+            <h2 id="car-name" class="viewer-name"></h2>
+            <div id="car-specs" class="spec-matrix"></div>
+        </div>
+    </div>
+
+    <script>
+        // 1. 初始化淡入动画
+        const obs = new IntersectionObserver((es) => {
+            es.forEach(e => { if(e.isIntersecting) e.target.classList.add('visible'); });
+        }, {threshold: 0.1});
+        document.querySelectorAll('.fade-up').forEach(el => obs.observe(el));
+
+        // 2. 马斯克 & 起源 的丰富内容
+        const infoData = {
+            musk: {
+                title: "ELON MUSK",
+                text: `
+                    <p>作为特斯拉的首席执行官和首席设计师，埃隆·马斯克负责监督公司电动汽车、电池产品和太阳能屋顶的所有产品设计、工程和全球制造。</p>
+                    <p>他坚持“第一性原理”思考方式，将特斯拉从一家初创公司带向了全球市值最高的车企。他的愿景是让人类成为多行星物种，并在此之前实现地球能源的可持续性。</p>
+                    <p>除了特斯拉，他还在领导 SpaceX、Neuralink 和 Boring Company，试图从能源、交通、航天和人机交互多个维度改写人类的未来。</p>
+                `
+            },
+            origin: {
+                title: "THE ORIGIN",
+                text: `
+                    <p>2003年，一群希望证明电动车不需要妥协的工程师创立了特斯拉。2008年，Roadster 的问世彻底改变了人们对电动技术的认知。</p>
+                    <p>特斯拉的名字致敬了伟大的发明家尼古拉·特斯拉。公司的使命始终如一：加速世界向可持续能源的转变。通过“宏图计划”，特斯拉成功将昂贵的小众跑车技术转化为了大众负担得起的清洁能源汽车。</p>
+                `
+            }
+        };
+
+        // 3. 车型数据库 (参考你截图的布局)
+        const carData = {
+            s: {
+                name: "MODEL S",
+                // 【此处更换 Model S 展示大图】
+                hero: "https://images.unsplash.com/photo-1617788138017-80ad40651399?w=1200",
+                specs: [
+                    {val: "2.1s", label: "0-100 km/h"},
+                    {val: "715km", label: "续航里程 (CLTC)"},
+                    {val: "1020hp", label: "峰值功率"}
+                ]
+            },
+            '3': {
+                name: "MODEL 3",
+                // 【此处更换 Model 3 展示大图】
+                hero: "https://images.unsplash.com/photo-1560958089-b8a1929cea89?w=1200",
+                specs: [
+                    {val: "4.4s", label: "0-100 km/h"},
+                    {val: "713km", label: "续航里程 (CLTC)"},
+                    {val: "201km/h", label: "最高时速"}
+                ]
+            },
+            x: {
+                name: "MODEL X",
+                // 【此处更换 Model X 展示大图】
+                hero: "https://images.unsplash.com/photo-1561580119-6462845b21a3?w=1200",
+                specs: [
+                    {val: "2.6s", label: "0-100 km/h"},
+                    {val: "700km", label: "预估续航"},
+                    {val: "鹰翼门", label: "独特设计"}
+                ]
+            },
+            y: {
+                name: "MODEL Y",
+                // 【此处更换 Model Y 展示大图】
+                hero: "https://images.unsplash.com/photo-1619767886558-efdc259cde1a?w=1200",
+                specs: [
+                    {val: "3.7s", label: "0-100 km/h"},
+                    {val: "688km", label: "续航里程 (CLTC)"},
+                    {val: "2158L", label: "储物空间"}
+                ]
+            },
+            ct: {
+                name: "CYBERTRUCK",
+                // 【此处更换 Cybertruck 展示大图】
+                hero: "https://images.unsplash.com/photo-1559140701-14830121f4c5?w=1200",
+                specs: [
+                    {val: "2.7s", label: "0-100 km/h"},
+                    {val: "4990kg", label: "牵引能力"},
+                    {val: "外骨骼", label: "车身结构"}
+                ]
+            }
+        };
+
+        // 打开马斯克/起源内容
+        function openInfo(key) {
+            const data = infoData[key];
+            document.getElementById('info-content').innerHTML = `<h2>${data.title}</h2>${data.text}`;
+            document.getElementById('info-modal').classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        // 打开车型展示 (全屏布局)
+        function openCar(key) {
+            const data = carData[key];
+            document.getElementById('car-name').innerText = data.name;
+            document.getElementById('car-hero').style.backgroundImage = `url('${data.hero}')`;
+            
+            let specHtml = "";
+            data.specs.forEach(s => {
+                specHtml += `<div class="matrix-item"><span class="matrix-val">${s.val}</span><span class="matrix-label">${s.label}</span></div>`;
+            });
+            document.getElementById('car-specs').innerHTML = specHtml;
+            
+            document.getElementById('car-viewer').classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        // 关闭所有窗口
+        function closeAll() {
+            document.getElementById('info-modal').classList.remove('active');
+            document.getElementById('car-viewer').classList.remove('active');
+            document.body.style.overflow = '';
+        }
+    </script>
+</body>
+</html>

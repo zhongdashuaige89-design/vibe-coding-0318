@@ -1,0 +1,16 @@
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Windows shortcuts
+*.lnk
+
+# Common build artifacts
+dist/
+build/
+out/
+node_modules/
+
+# Logs
+*.log
+

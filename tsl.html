@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TESLA - THE FUTURE IS HERE</title>
+    <style>
+        :root {
+            --tesla-red: #e82127;
+            --bg-dark: #050505;
+            --tech-gray: rgba(255, 255, 255, 0.05);
+            --border-glow: rgba(232, 33, 39, 0.3);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body, html {
+            font-family: 'Inter', 'Orbitron', 'Helvetica Neue', sans-serif;
+            background-color: var(--bg-dark);
+            color: #fff;
+            scroll-snap-type: y mandatory;
+            overflow-x: hidden;
+            height: 100vh;
+        }
+
+        .section {
+            height: 100vh;
+            width: 100vw;
+            scroll-snap-align: start;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* 统一的背景光晕 */
+        .glow-bg {
+            position: absolute;
+            width: 100vw; height: 100vh;
+            background: radial-gradient(circle at 50% 50%, rgba(232,33,39,0.1) 0%, transparent 70%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* 文字淡入动画 */
+        .fade-up {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
+        }
+        .fade-up.visible { opacity: 1; transform: translateY(0); }
+
+        /* ================= 页面 1: LOGO ================= */
+        h1.logo-title {
+            font-size: clamp(4rem, 15vw, 10rem);
+            letter-spacing: 2rem;
+            font-weight: 200;
+            text-shadow: 0 0 30px rgba(232, 33, 39, 0.5);
+            margin-right: -2rem;
+        }
+
+        /* ================= 页面 2 & 3: 简洁介绍 ================= */
+        .hero-text { font-size: 4rem; letter-spacing: 8px; margin-bottom: 20px; text-transform: uppercase;}
+        .sub-text { font-size: 1.1rem; color: #888; letter-spacing: 4px; margin-bottom: 40px; }
+
+        .btn-future {
+            background: transparent;
+            border: 1px solid #444;
+            color: #fff;
+            padding: 15px 40px;
+            letter-spacing: 5px;
+            cursor: pointer;
+            position: relative;
+            transition: 0.3s;
+        }
+        .btn-future:hover {
+            border-color: var(--tesla-red);
+            box-shadow: 0 0 20px var(--border-glow);
+            color: var(--tesla-red);
+        }
+
+        /* ================= 页面 4: 车型网格 (深度优化) ================= */
+        .fleet-container {
+            width: 90%;
+            max-width: 1100px;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            z-index: 2;
+        }
+
+        .model-card {
+            height: 220px;
+            background: rgba(15, 15, 15, 0.8);
+            border: 1px solid #222;
+            position: relative;
+            cursor: pointer;
+            display: flex;
+            align-items: flex-end;
+            padding: 25px;
+            transition: 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+            overflow: hidden;
+        }
+
+        /* Cybertruck 跨行显示，更有设计感 */
+        .ct-card { grid-column: span 2; height: 220px; }
+
+        /* 卡片的 L型 科技边角 */
+        .model-card::before, .model-card::after {
+            content: ''; position: absolute; width: 15px; height: 15px;
+            transition: 0.3s; pointer-events: none;
+        }
+        /* 左上 */
+        .model-card::before { top: 0; left: 0; border-top: 2px solid #444; border-left: 2px solid #444; }
+        /* 右下 */
+        .model-card::after { bottom: 0; right: 0; border-bottom: 2px solid #444; border-right: 2px solid #444; }
+
+        /* 悬浮效果 */
+        .model-card:hover {
+            background: rgba(25, 25, 25, 0.9);
+            border-color: var(--tesla-red);
+            transform: translateY(-5px) scale(1.02);
+            box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+        }
+        .model-card:hover::before { border-color: var(--tesla-red); top: 5px; left: 5px; }
+        .model-card:hover::after { border-color: var(--tesla-red); bottom: 5px; right: 5px; }
+
+        /* 背景流动的扫描线 */
+        .scan-line {
+            position: absolute; top: -100%; left: 0; width: 100%; height: 50%;
+            background: linear-gradient(to bottom, transparent, rgba(232,33,39,0.05), transparent);
+            animation: scan 4s infinite linear;
+        }
+        @keyframes scan { 0% { top: -100%; } 100% { top: 200%; } }
+
+        .model-card h3 {
+            font-size: 1.8rem;
+            letter-spacing: 3px;
+            z-index: 2;
+            font-weight: 300;
+            color: #ccc;
+            transition: 0.3s;
+        }
+        .model-card:hover h3 { color: #fff; text-shadow: 0 0 10px var(--tesla-red); }
+
+        .model-id {
+            position: absolute; top: 15px; right: 20px;
+            font-family: monospace; font-size: 0.7rem; color: #444; letter-spacing: 2px;
+        }
+
+        /* ================= 模态框 (别有洞天) ================= */
+        .modal {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.9); backdrop-filter: blur(20px);
+            display: none; justify-content: center; align-items: center; z-index: 100;
+        }
+        .modal.active { display: flex; animation: fadeIn 0.4s ease; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        .modal-content {
+            width: 80%; max-width: 800px; padding: 60px;
+            border-left: 4px solid var(--tesla-red); background: #0a0a0a;
+            position: relative;
+        }
+        .close-btn { position: absolute; top: 20px; right: 30px; font-size: 2rem; cursor: pointer; color: #555; }
+
+        .spec-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 30px; margin-top: 40px; }
+        .spec-item .val { font-size: 2.5rem; font-weight: bold; color: var(--tesla-red); }
+        .spec-item .label { font-size: 0.8rem; color: #666; text-transform: uppercase; margin-top: 5px; }
+    </style>
+</head>
+<body>
+
+    <!-- P1 -->
+    <section class="section">
+        <div class="glow-bg"></div>
+        <h1 class="logo-title fade-up">TESLA</h1>
+    </section>
+
+    <!-- P2 -->
+    <section class="section">
+        <div class="glow-bg"></div>
+        <div class="fade-up">
+            <h2 class="hero-text">ELON MUSK</h2>
+            <p class="sub-text">CHIEF ARCHITECT OF FUTURE</p>
+            <button class="btn-future" onclick="show('musk')">ENTER BIOS</button>
+        </div>
+    </section>
+
+    <!-- P3 -->
+    <section class="section">
+        <div class="glow-bg"></div>
+        <div class="fade-up">
+            <h2 class="hero-text">THE ORIGIN</h2>
+            <p class="sub-text">ESTABLISHED 2003 / SILICON VALLEY</p>
+            <button class="btn-future" onclick="show('origin')">ACCESS ARCHIVE</button>
+        </div>
+    </section>
+
+    <!-- P4: THE FLEET (参考你的截图改进版) -->
+    <section class="section">
+        <div class="glow-bg" style="opacity: 0.5;"></div>
+        <h2 class="fade-up" style="font-size: 3rem; margin-bottom: 50px; letter-spacing: 15px;">THE FLEET</h2>
+        
+        <div class="fleet-container fade-up">
+            <!-- Model S -->
+            <div class="model-card" onclick="show('s')">
+                <div class="scan-line"></div>
+                <div class="model-id">REF. MS-01</div>
+                <h3>MODEL S</h3>
+            </div>
+            <!-- Model 3 -->
+            <div class="model-card" onclick="show('3')">
+                <div class="scan-line"></div>
+                <div class="model-id">REF. M3-02</div>
+                <h3>MODEL 3</h3>
+            </div>
+            <!-- Model X -->
+            <div class="model-card" onclick="show('x')">
+                <div class="scan-line"></div>
+                <div class="model-id">REF. MX-03</div>
+                <h3>MODEL X</h3>
+            </div>
+            <!-- Cybertruck -->
+            <div class="model-card ct-card" onclick="show('ct')">
+                <div class="scan-line"></div>
+                <div class="model-id">REF. CT-2077</div>
+                <h3 style="letter-spacing: 10px;">CYBERTRUCK</h3>
+            </div>
+            <!-- Model Y -->
+            <div class="model-card" onclick="show('y')">
+                <div class="scan-line"></div>
+                <div class="model-id">REF. MY-04</div>
+                <h3>MODEL Y</h3>
+            </div>
+        </div>
+    </section>
+
+    <!-- 模态框数据层 -->
+    <div id="modal-container" class="modal">
+        <div class="modal-content">
+            <span class="close-btn" onclick="hide()">&times;</span>
+            <div id="modal-body"></div>
+        </div>
+    </div>
+
+    <script>
+        // 初始化淡入动画
+        const obs = new IntersectionObserver((es) => {
+            es.forEach(e => { if(e.isIntersecting) e.target.classList.add('visible'); });
+        }, {threshold: 0.1});
+        document.querySelectorAll('.fade-up').forEach(el => obs.observe(el));
+
+        // 详情内容
+        const info = {
+            musk: `<h1>ELON MUSK</h1><p style='color:#888; margin-top:20px; line-height:1.6;'>埃隆·马斯克正在通过特斯拉彻底改变地球的能源结构。他不仅是CEO，更是第一线的产品架构师。目标：火星移民与可持续能源的闭环。</p>`,
+            origin: `<h1>THE ORIGIN</h1><p style='color:#888; margin-top:20px; line-height:1.6;'>2003年，特斯拉诞生于硅谷，旨在向世人证明：电动车不需要妥协，它可以比燃油车更强大、更环保、更有趣。</p>`,
+            s: `<h1>MODEL S PLAID</h1><div class='spec-grid'><div class='spec-item'><div class='val'>2.1s</div><div class='label'>0-100km/h</div></div><div class='spec-item'><div class='val'>715km</div><div class='label'>CLTC续航</div></div><div class='spec-item'><div class='val'>1020hp</div><div class='label'>峰值功率</div></div></div>`,
+            '3': `<h1>MODEL 3</h1><div class='spec-grid'><div class='spec-item'><div class='val'>4.4s</div><div class='label'>0-100km/h</div></div><div class='spec-item'><div class='val'>713km</div><div class='label'>续航里程</div></div><div class='spec-item'><div class='val'>极简</div><div class='label'>座舱设计</div></div></div>`,
+            x: `<h1>MODEL X</h1><div class='spec-grid'><div class='spec-item'><div class='val'>鹰翼门</div><div class='label'>独特设计</div></div><div class='spec-item'><div class='val'>2.6s</div><div class='label'>Plaid加速</div></div><div class='spec-item'><div class='val'>7座</div><div class='label'>最大载人</div></div></div>`,
+            y: `<h1>MODEL Y</h1><div class='spec-grid'><div class='spec-item'><div class='val'>3.7s</div><div class='label'>0-100km/h</div></div><div class='spec-item'><div class='val'>2158L</div><div class='label'>储物空间</div></div><div class='spec-item'><div class='val'>全能</div><div class='label'>中型SUV</div></div></div>`,
+            ct: `<h1>CYBERTRUCK</h1><div class='spec-grid'><div class='spec-item'><div class='val'>外骨骼</div><div class='label'>不锈钢车身</div></div><div class='spec-item'><div class='val'>2.7s</div><div class='label'>百公里加速</div></div><div class='spec-item'><div class='val'>11000lb</div><div class='label'>牵引能力</div></div></div>`
+        };
+
+        function show(key) {
+            document.getElementById('modal-body').innerHTML = info[key];
+            document.getElementById('modal-container').classList.add('active');
+        }
+        function hide() { document.getElementById('modal-container').classList.remove('active'); }
+    </script>
+</body>
+</html>

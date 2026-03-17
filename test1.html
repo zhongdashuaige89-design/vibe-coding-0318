@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>五四青年节 · 薪火相传</title>
+    <style>
+        /* 重置 & 基础红色氛围 */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', 'Poppins', 'Microsoft YaHei', sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            background: radial-gradient(circle at 30% 10%, #d32f2f, #b71c1c 60%, #7f0000);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow-x: hidden;
+            padding: 16px;
+        }
+
+        /* 动态光点背景 (互动呼吸粒子) */
+        .floating-dots {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .dot {
+            position: absolute;
+            background: rgba(255, 215, 0, 0.5);
+            border-radius: 50%;
+            filter: blur(12px);
+            animation: floatDot 10s infinite alternate ease-in-out;
+            box-shadow: 0 0 20px rgba(255, 100, 0, 0.3);
+        }
+
+        @keyframes floatDot {
+            0% { transform: translate(0, 0) scale(1); opacity: 0.5; }
+            100% { transform: translate(30px, -30px) scale(1.3); opacity: 0.9; }
+        }
+
+        .dot1 { width: 140px; height: 140px; top: 5%; left: 2%; background: rgba(255, 140, 0, 0.3); animation-duration: 14s; }
+        .dot2 { width: 200px; height: 200px; bottom: 0; right: 0; background: rgba(255, 215, 0, 0.25); filter: blur(20px); animation-duration: 18s; animation-delay: -3s; }
+        .dot3 { width: 100px; height: 100px; top: 60%; left: 15%; background: rgba(255, 100, 100, 0.4); animation-duration: 12s; animation-delay: -5s; }
+        .dot4 { width: 180px; height: 180px; top: 20%; right: 10%; background: rgba(255, 69, 0, 0.3); animation-duration: 20s; animation-delay: -8s; }
+        .dot5 { width: 80px; height: 80px; bottom: 20%; left: 30%; background: #ffb300; opacity: 0.4; filter: blur(15px); animation-duration: 9s; }
+        .dot6 { width: 250px; height: 250px; top: 70%; right: 15%; background: #c2185b; opacity: 0.2; filter: blur(30px); animation-duration: 25s; }
+
+        /* 主卡片 —— 白色磨砂玻璃效果，置于背景之上 */
+        .hero-card {
+            position: relative;
+            z-index: 10;
+            max-width: 720px;
+            width: 100%;
+            background: rgba(10, 0, 0, 0.35);
+            backdrop-filter: blur(10px) saturate(180%);
+            -webkit-backdrop-filter: blur(10px) saturate(180%);
+            border-radius: 48px 48px 48px 48px;
+            border: 2px solid rgba(255, 215, 0, 0.25);
+            box-shadow: 0 30px 50px rgba(0, 0, 0, 0.5), 0 0 0 2px rgba(255, 60, 60, 0.2) inset;
+            padding: 2.5rem 2rem;
+            text-align: center;
+            color: white;
+            transition: transform 0.25s ease, box-shadow 0.4s ease;
+            animation: cardGlow 4s infinite alternate;
+        }
+
+        @keyframes cardGlow {
+            0% { box-shadow: 0 30px 50px rgba(0, 0, 0, 0.5), 0 0 0 2px rgba(255, 100, 100, 0.3) inset; }
+            100% { box-shadow: 0 30px 70px rgba(255, 0, 0, 0.6), 0 0 15px 4px rgba(255, 215, 0, 0.5) inset; }
+        }
+
+        .hero-card:hover {
+            transform: scale(1.02) translateY(-6px);
+            box-shadow: 0 40px 70px rgba(180, 0, 0, 0.7), 0 0 25px 6px #ffb300 inset;
+            border-color: rgba(255, 215, 0, 0.8);
+        }
+
+        .title {
+            font-size: 4.2rem;
+            font-weight: 800;
+            letter-spacing: 6px;
+            text-shadow: 0 4px 15px #b71c1c, 0 0 25px #ffb300;
+            margin-bottom: 0.25rem;
+            line-height: 1.1;
+        }
+
+        .title span {
+            display: inline-block;
+            animation: titleSpark 2s infinite;
+        }
+
+        @keyframes titleSpark {
+            0% { text-shadow: 0 0 10px gold, 0 0 20px red; }
+            50% { text-shadow: 0 0 20px #ff8c00, 0 0 40px #ff4500; }
+            100% { text-shadow: 0 0 10px gold, 0 0 20px red; }
+        }
+
+        .subhead {
+            font-size: 1.6rem;
+            font-weight: 400;
+            margin-top: 0.25rem;
+            margin-bottom: 1rem;
+            background: linear-gradient(135deg, #ffe082, #ffb300);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            letter-spacing: 2px;
+        }
+
+        .date-badge {
+            display: inline-block;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 0.4rem 1.8rem;
+            border-radius: 40px;
+            font-size: 1.2rem;
+            font-weight: 500;
+            border: 1px solid rgba(255, 215, 0, 0.6);
+            margin: 1.2rem 0 1rem;
+            backdrop-filter: blur(4px);
+            box-shadow: 0 0 15px #ff4500;
+        }
+
+        .slogan {
+            font-size: 1.5rem;
+            margin: 1rem 0 0.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.8rem;
+            flex-wrap: wrap;
+        }
+
+        .slogan span {
+            background: rgba(255, 0, 0, 0.3);
+            padding: 0.3rem 1rem;
+            border-radius: 30px;
+            font-weight: 600;
+            font-size: 1.3rem;
+            border: 1px solid #ff8a80;
+            transition: all 0.2s;
+            cursor: default;
+        }
+
+        .slogan span:hover {
+            background: #ffb300;
+            color: #b71c1c;
+            transform: scale(1.1) rotate(1deg);
+            border-color: white;
+            box-shadow: 0 0 20px gold;
+        }
+
+        .description {
+            font-size: 1.2rem;
+            line-height: 1.6;
+            margin: 2rem 0 2.2rem;
+            opacity: 0.95;
+            max-width: 500px;
+            margin-left: auto;
+            margin-right: auto;
+            padding: 0 10px;
+        }
+
+        /* 历史内容区块 (初始隐藏) */
+        .history-content {
+            background: rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
+            border-left: 5px solid #ffb300;
+            border-radius: 30px;
+            padding: 1.5rem 2rem;
+            margin: 1.5rem 0.5rem 1rem;
+            text-align: left;
+            font-size: 1.1rem;
+            line-height: 1.8;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.4), 0 0 0 1px rgba(255,215,0,0.3) inset;
+            transition: all 0.3s ease-out;
+            color: #f5f0e6;
+        }
+
+        .history-content p {
+            margin-bottom: 0.8rem;
+        }
+
+        .history-content strong {
+            color: #ffb300;
+            font-weight: 600;
+        }
+
+        .history-content.hidden {
+            display: none;
+        }
+
+        /* 按钮区域 */
+        .btn-group {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-top: 1.5rem;
+            flex-direction: column;
+        }
+
+        .history-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            background: transparent;
+            border: 3px solid #ffc107;
+            color: #ffc107;
+            font-size: 1.7rem;
+            font-weight: 700;
+            padding: 0.9rem 2.8rem;
+            border-radius: 60px;
+            text-decoration: none;
+            letter-spacing: 2px;
+            transition: all 0.25s cubic-bezier(0.2, 1, 0.3, 1);
+            box-shadow: 0 5px 20px rgba(255, 140, 0, 0.6);
+            text-transform: uppercase;
+            position: relative;
+            overflow: hidden;
+            backdrop-filter: blur(5px);
+            cursor: pointer;
+            width: fit-content;
+            border: none;
+            background: transparent;
+            border: 3px solid #ffc107;
+            font-family: inherit;
+        }
+
+        .history-btn::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255, 215, 0, 0.4);
+            transform: translate(-50%, -50%);
+            transition: width 0.5s, height 0.5s;
+            z-index: -1;
+        }
+
+        .history-btn:hover::before {
+            width: 300px;
+            height: 300px;
+        }
+
+        .history-btn:hover {
+            background: #ffc107;
+            color: #8b0000;
+            border-color: white;
+            transform: scale(1.08) translateY(-3px);
+            box-shadow: 0 15px 30px #ff4500, 0 0 25px gold;
+        }
+
+        .history-btn:active {
+            transform: scale(0.96) translateY(2px);
+            transition: 0.08s;
+            background: #ffdb70;
+            border-color: #ffdb70;
+        }
+
+        .arrow {
+            display: inline-block;
+            transition: transform 0.3s ease;
+            font-size: 2rem;
+        }
+
+        .history-btn:hover .arrow {
+            transform: translateX(8px) rotate(0deg);
+            filter: drop-shadow(0 0 5px white);
+        }
+
+        .footer-note {
+            margin-top: 2.5rem;
+            font-size: 1rem;
+            opacity: 0.7;
+            border-top: 1px dashed rgba(255, 215, 0, 0.5);
+            padding-top: 1.5rem;
+            font-style: italic;
+        }
+
+        .footer-note a {
+            color: #ffb300;
+            text-decoration: none;
+            border-bottom: 1px dotted;
+        }
+
+        .footer-note a:hover {
+            color: white;
+            border-bottom-color: white;
+        }
+
+        /* 小屏幕优化 */
+        @media (max-width: 550px) {
+            .title {
+                font-size: 3rem;
+                letter-spacing: 3px;
+            }
+            .subhead {
+                font-size: 1.3rem;
+            }
+            .slogan span {
+                font-size: 1rem;
+                padding: 0.2rem 0.8rem;
+            }
+            .description {
+                font-size: 1rem;
+            }
+            .history-btn {
+                font-size: 1.4rem;
+                padding: 0.7rem 2rem;
+            }
+            .hero-card {
+                padding: 1.8rem 1.2rem;
+            }
+            .date-badge {
+                font-size: 1rem;
+            }
+            .history-content {
+                font-size: 1rem;
+                padding: 1.2rem 1.2rem;
+            }
+        }
+
+        .tiny-star {
+            position: absolute;
+            color: gold;
+            font-size: 1.4rem;
+            filter: drop-shadow(0 0 6px orange);
+            animation: twinkle 2.4s infinite alternate;
+            pointer-events: none;
+            z-index: 5;
+        }
+
+        @keyframes twinkle {
+            0% { opacity: 0.2; transform: scale(0.8); }
+            100% { opacity: 1; transform: scale(1.3); text-shadow: 0 0 15px red; }
+        }
+    </style>
+</head>
+<body>
+    <!-- 背景动态光点 -->
+    <div class="floating-dots">
+        <div class="dot dot1"></div>
+        <div class="dot dot2"></div>
+        <div class="dot dot3"></div>
+        <div class="dot dot4"></div>
+        <div class="dot dot5"></div>
+        <div class="dot dot6"></div>
+    </div>
+
+    <!-- 浮动小星星装饰 -->
+    <div class="tiny-star" style="top: 12%; left: 8%;">✨</div>
+    <div class="tiny-star" style="top: 83%; left: 92%;">✨</div>
+    <div class="tiny-star" style="top: 45%; left: 18%;">⭐</div>
+    <div class="tiny-star" style="top: 72%; left: 78%;">🌟</div>
+    <div class="tiny-star" style="top: 28%; left: 88%;">✨</div>
+    <div class="tiny-star" style="top: 91%; left: 13%;">💫</div>
+
+    <!-- 主卡片 -->
+    <main class="hero-card" id="heroCard">
+        <h1 class="title"><span>五</span><span>四</span><span>青</span><span>年</span><span>节</span></h1>
+        <div class="subhead">YOUTH DAY · 薪火相传</div>
+        
+        <div class="date-badge">📅 2026年5月4日 · 第77个青年节</div>
+
+        <div class="slogan">
+            <span>爱国</span>
+            <span>进步</span>
+            <span>民主</span>
+            <span>科学</span>
+        </div>
+
+        <p class="description">
+            百年前，热血青年掀起新文化运动，孕育了“爱国、进步、民主、科学”的五四精神。<br>
+            今日我们铭记历史，砥砺前行。
+        </p>
+
+        <!-- 按钮区域 + 动态历史内容 (隐藏初始) -->
+        <div class="btn-group">
+            <button class="history-btn" id="historyToggleBtn">
+                <span>📜 重温历史</span>
+                <span class="arrow">➡️</span>
+            </button>
+
+            <!-- 隐藏的历史内容区块 (点击后显示) -->
+            <div id="historyText" class="history-content hidden">
+                <p>⭐ <strong>五四青年节·历史渊源</strong></p>
+                <p>五四青年节源于中国1919年反帝爱国的“五四运动”。1919年5月4日，北京三千余名学生集会游行，抗议巴黎和会出卖中国权益，掀起了一场伟大的反帝反封建运动、思想解放运动和新文化运动。</p>
+                <p>五四运动促进了马克思主义在中国的传播，为中国共产党的成立准备了条件。1939年，陕甘宁边区西北青年救国联合会规定5月4日为中国青年节。1949年，中华人民共和国政务院正式宣布5月4日为中国青年节。</p>
+                <p style="margin-bottom:0;">💡 五四精神核心：爱国、进步、民主、科学。</p>
+            </div>
+        </div>
+
+        <div class="footer-note">
+            <span>🔥 五四运动106周年 🔥</span><br>
+            <span style="font-size: 0.9rem;">点击上方按钮，查看五四历史详情</span>
+        </div>
+    </main>
+
+    <script>
+        (function() {
+            // 卡片倾斜互动 (保留原有)
+            const card = document.getElementById('heroCard');
+            if (card) {
+                card.addEventListener('mousemove', function(e) {
+                    const rect = card.getBoundingClientRect();
+                    const x = e.clientX - rect.left;
+                    const y = e.clientY - rect.top;
+                    const rotateY = ((x / rect.width) - 0.5) * 3;
+                    const rotateX = ((y / rect.height) - 0.5) * -2;
+                    card.style.transform = `perspective(800px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale(1.01)`;
+                    card.style.transition = 'transform 0.1s ease';
+                });
+
+                card.addEventListener('mouseleave', function() {
+                    card.style.transform = 'perspective(800px) rotateX(0deg) rotateY(0deg) scale(1)';
+                    card.style.transition = 'transform 0.4s ease';
+                });
+            }
+
+            // 按钮点击展开/收起历史内容
+            const toggleBtn = document.getElementById('historyToggleBtn');
+            const historyDiv = document.getElementById('historyText');
+            const arrowSpan = toggleBtn.querySelector('.arrow');
+            const btnTextSpan = toggleBtn.querySelector('span:first-child'); // 获取文字span
+
+            let expanded = false; // 当前历史是否显示
+
+            toggleBtn.addEventListener('click', function() {
+                if (expanded) {
+                    // 隐藏历史
+                    historyDiv.classList.add('hidden');
+                    btnTextSpan.innerHTML = '📜 重温历史';
+                    expanded = false;
+                } else {
+                    // 显示历史
+                    historyDiv.classList.remove('hidden');
+                    btnTextSpan.innerHTML = '📜 隐藏历史';
+                    expanded = true;
+                }
+                // 让箭头有点额外动画：点击时闪一下
+                arrowSpan.style.transform = 'translateX(4px)';
+                setTimeout(() => {
+                    arrowSpan.style.transform = '';
+                }, 200);
+            });
+
+            // 可选：点击空白处不影响，同时保留按钮悬停效果等
+        })();
+    </script>
+</body>
+</html>

@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TESLA - BEYOND THE FUTURE</title>
+    <style>
+        /* ================= 基础重置与变量 ================= */
+        :root {
+            --tesla-red: #e82127;
+            --bg-dark: #050505;
+            --text-main: #ffffff;
+            --text-muted: #888888;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body, html {
+            font-family: 'Helvetica Neue', Arial, sans-serif;
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            overflow-x: hidden;
+            scroll-snap-type: y mandatory;
+            height: 100vh;
+        }
+
+        ::-webkit-scrollbar { width: 0px; }
+
+        /* ================= 页面布局 ================= */
+        .section {
+            height: 100vh;
+            width: 100vw;
+            scroll-snap-align: start;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            overflow: hidden;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .glow-bg {
+            position: absolute;
+            width: 80vw;
+            height: 80vw;
+            background: radial-gradient(circle, rgba(232,33,39,0.15) 0%, rgba(0,0,0,0) 60%);
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .content { 
+            z-index: 1; 
+            text-align: center; 
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* ================= 排版与动画 ================= */
+        h1 {
+            font-size: 8rem;
+            letter-spacing: 2rem;
+            margin-right: -2rem;
+            font-weight: 300;
+            text-transform: uppercase;
+            text-shadow: 0 0 40px rgba(232, 33, 39, 0.4);
+            transition: transform 0.2s ease-out;
+        }
+        
+        h2 { font-size: 4rem; letter-spacing: 0.5rem; margin-bottom: 1rem; text-transform: uppercase; }
+        p.subtitle { font-size: 1.2rem; color: var(--text-muted); max-width: 600px; margin: 0 auto 2rem; line-height: 1.8; letter-spacing: 2px;}
+
+        .fade-up {
+            opacity: 0;
+            transform: translateY(40px);
+            transition: opacity 1s cubic-bezier(0.19, 1, 0.22, 1), transform 1s cubic-bezier(0.19, 1, 0.22, 1);
+        }
+        .fade-up.visible { opacity: 1; transform: translateY(0); }
+        .delay-1 { transition-delay: 0.2s; }
+        .delay-2 { transition-delay: 0.4s; }
+
+        .btn {
+            position: relative;
+            padding: 15px 40px;
+            background: transparent;
+            color: var(--text-main);
+            border: 1px solid rgba(255,255,255,0.3);
+            font-size: 1rem;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            cursor: pointer;
+            overflow: hidden;
+            transition: all 0.4s ease;
+        }
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0; left: -100%;
+            width: 100%; height: 100%;
+            background: var(--tesla-red);
+            transition: all 0.4s ease;
+            z-index: -1;
+        }
+        .btn:hover { border-color: var(--tesla-red); box-shadow: 0 0 20px rgba(232, 33, 39, 0.5); }
+        .btn:hover::before { left: 0; }
+
+        .scroll-down {
+            position: absolute;
+            bottom: 40px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            opacity: 0.5;
+            animation: pulse 2s infinite;
+        }
+        .scroll-down span { font-size: 0.8rem; letter-spacing: 2px; margin-bottom: 10px; }
+        .scroll-down .line { width: 1px; height: 40px; background: var(--text-main); }
+        @keyframes pulse {
+            0% { transform: translate(-50%, 0); opacity: 0.3; }
+            50% { transform: translate(-50%, 10px); opacity: 1; }
+            100% { transform: translate(-50%, 0); opacity: 0.3; }
+        }
+
+        /* ================= 页面四：车型网格 ================= */
+        .models-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            width: 90vw;
+            max-width: 1200px;
+            margin: 30px auto 0;
+        }
+        .model-card {
+            background: rgba(20, 20, 20, 0.6);
+            border: 1px solid rgba(255,255,255,0.05);
+            height: 250px;
+            display: flex;
+            align-items: flex-end;
+            padding: 30px;
+            cursor: pointer;
+            transition: all 0.4s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        .ct-card { grid-column: span 2; }
+        
+        .model-card:hover {
+            border-color: var(--tesla-red);
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(232, 33, 39, 0.2);
+            background: rgba(30, 30, 30, 0.8);
+        }
+        .model-card h3 { font-size: 2rem; letter-spacing: 2px; z-index: 2; transition: transform 0.3s ease; }
+        .model-card:hover h3 { transform: translateY(-10px); color: var(--tesla-red); }
+
+        /* ================= 车型详情页 (带真实图片) ================= */
+        .detail-container {
+            width: 90vw;
+            max-width: 1200px;
+            margin: 0 auto;
+            text-align: center;
+            position: relative;
+        }
+
+        .detail-image {
+            width: 100%;
+            height: 550px;
+            margin-bottom: 30px;
+            border: 1px solid var(--tesla-red);
+            box-shadow: 0 0 50px rgba(232,33,39,0.3);
+            background-size: cover;
+            background-position: center 30%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+        .detail-image span {
+            font-size: 5rem;
+            font-weight: 800;
+            color: rgba(255,255,255,0.25);
+            text-transform: uppercase;
+            letter-spacing: 16px;
+            text-shadow: 0 0 30px rgba(0,0,0,0.7);
+            background-color: rgba(0,0,0,0.2);
+            padding: 0.2rem 1.5rem;
+            border-radius: 8px;
+            backdrop-filter: blur(3px);
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .detail-title {
+            font-size: 4rem;
+            color: var(--tesla-red);
+            letter-spacing: 6px;
+            margin-bottom: 20px;
+            cursor: pointer;                 /* 变为可点击 */
+            transition: transform 0.3s ease; /* 平滑放大 */
+            display: inline-block;            /* 让transform生效 */
+        }
+        .detail-title:hover {
+            transform: scale(1.05);           /* 悬停放大5% */
+        }
+
+        .detail-text {
+            font-size: 1.2rem;
+            color: #ccc;
+            max-width: 800px;
+            margin: 0 auto 30px;
+            line-height: 1.8;
+        }
+
+        .specs-grid {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 30px;
+            border-top: 1px solid #333;
+            padding-top: 30px;
+        }
+        .spec-item { text-align: center; }
+        .spec-val { font-size: 2.5rem; font-weight: bold; }
+        .spec-label { font-size: 0.8rem; color: var(--text-muted); text-transform: uppercase; margin-top: 10px; letter-spacing: 1px;}
+
+        /* ================= 模态框 (仅用于马斯克/起源) ================= */
+        .modal {
+            position: fixed;
+            top: 0; left: 0; width: 100vw; height: 100vh;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(15px);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.5s ease;
+            z-index: 1000;
+        }
+        .modal.active { opacity: 1; pointer-events: auto; }
+        
+        .modal-content {
+            background: #0a0a0a;
+            border: 1px solid rgba(232, 33, 39, 0.3);
+            width: 80vw;
+            max-width: 900px;
+            padding: 40px;
+            position: relative;
+            transform: translateX(100px) scale(0.9);
+            transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+            box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+        }
+        .modal.active .modal-content {
+            transform: translateX(0) scale(1);
+        }
+        .modal-content::after {
+            content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06));
+            background-size: 100% 4px, 3px 100%;
+            pointer-events: none; opacity: 0.3;
+        }
+        .close-btn {
+            position: absolute;
+            top: 20px; right: 30px;
+            font-size: 2rem;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: color 0.3s;
+            z-index: 10;
+        }
+        .close-btn:hover { color: var(--tesla-red); }
+        .modal-title { font-size: 3rem; margin-bottom: 20px; color: var(--tesla-red); letter-spacing: 5px;}
+        .modal-text { font-size: 1.1rem; line-height: 1.8; color: #ccc; margin-bottom: 20px;}
+    </style>
+</head>
+<body>
+
+    <!-- 页面 1: 特斯拉 LOGO -->
+    <section class="section" id="page1">
+        <div class="glow-bg"></div>
+        <div class="content">
+            <h1 id="hero-logo" class="fade-up">TESLA</h1>
+        </div>
+        <div class="scroll-down">
+            <span>SCROLL TO EXPLORE</span>
+            <div class="line"></div>
+        </div>
+    </section>
+
+    <!-- 页面 2: 马斯克简介 -->
+    <section class="section" id="page2">
+        <div class="glow-bg" style="background: radial-gradient(circle, rgba(255,255,255,0.05) 0%, rgba(0,0,0,0) 60%);"></div>
+        <div class="content">
+            <h2 class="fade-up">ELON MUSK</h2>
+            <p class="subtitle fade-up delay-1">Technoking of Tesla. Architect of the Future.</p>
+            <div class="fade-up delay-2">
+                <button class="btn" onclick="openModal('musk-modal')">DECRYPT PROFILE</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- 页面 3: 特斯拉起源 -->
+    <section class="section" id="page3">
+         <div class="glow-bg" style="background: radial-gradient(circle, rgba(232,33,39,0.08) 0%, rgba(0,0,0,0) 60%);"></div>
+        <div class="content">
+            <h2 class="fade-up">THE ORIGIN</h2>
+            <p class="subtitle fade-up delay-1">Accelerating the World's Transition to Sustainable Energy.</p>
+            <div class="fade-up delay-2">
+                <button class="btn" onclick="openModal('origin-modal')">ACCESS ARCHIVE</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- 页面 4: 在售车型 (网格) -->
+    <section class="section" id="page4">
+        <div class="content" style="width: 100%;">
+            <h2 class="fade-up" style="font-size: 3rem;">THE FLEET</h2>
+            <p class="subtitle fade-up delay-1">Choose your machine.</p>
+            
+            <div class="models-grid fade-up delay-2">
+                <div class="model-card" onclick="goToDetail('detail-model-s')">
+                    <h3>MODEL S</h3>
+                </div>
+                <div class="model-card" onclick="goToDetail('detail-model-3')">
+                    <h3>MODEL 3</h3>
+                </div>
+                <div class="model-card" onclick="goToDetail('detail-model-x')">
+                    <h3>MODEL X</h3>
+                </div>
+                <div class="model-card ct-card" onclick="goToDetail('detail-cybertruck')">
+                    <h3>CYBERTRUCK</h3>
+                </div>
+                <div class="model-card" onclick="goToDetail('detail-model-y')">
+                    <h3>MODEL Y</h3>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========= 车型独立详情页 (标题作为返回按钮) ========= -->
+    <!-- Model S 详情页 -->
+    <section class="section" id="detail-model-s">
+        <div class="detail-container">
+            <!-- 原 back-btn 已删除，由标题替代 -->
+            <div class="detail-image" style="background-image: url('https://media.ed.edmunds-media.com/tesla/model-s/2026/oem/2026_tesla_model-s_sedan_plaid_fq_oem_1_1600.jpg');">
+                <span></span>
+            </div>
+            <h2 class="detail-title" onclick="goToPage4()">MODEL S</h2>
+            <p class="detail-text">超越极致的轿车标杆。搭载三电机全轮驱动系统，提供如同星际跃迁般的加速体验，同时拥有极低的风阻系数和极具未来感的 Yoke 方向盘。</p>
+            <div class="specs-grid">
+                <div class="spec-item"><div class="spec-val">2.1s</div><div class="spec-label">百公里加速</div></div>
+                <div class="spec-item"><div class="spec-val">322km/h</div><div class="spec-label">最高车速</div></div>
+                <div class="spec-item"><div class="spec-val">715km</div><div class="spec-label">CLTC 续航</div></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Model 3 详情页 -->
+    <section class="section" id="detail-model-3">
+        <div class="detail-container">
+            <div class="detail-image" style="background-image: url('https://media.drive.com.au/obj/tx_q:70,rs:auto:1600:900:1/driveau/upload/cms/uploads/3c6718b7-601f-5c05-81ef-f2034b150000');">
+                <span></span>
+            </div>
+            <h2 class="detail-title" onclick="goToPage4()">MODEL 3</h2>
+            <p class="detail-text">重新定义日常出行。更凌厉的空气动力学设计，全新升级的环抱式座舱与环境氛围灯，带来更安静、更智能、更长续航的纯粹驾驶体验。</p>
+            <div class="specs-grid">
+                <div class="spec-item"><div class="spec-val">4.4s</div><div class="spec-label">百公里加速</div></div>
+                <div class="spec-item"><div class="spec-val">200km/h</div><div class="spec-label">最高车速</div></div>
+                <div class="spec-item"><div class="spec-val">713km</div><div class="spec-label">最高续航</div></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Model X 详情页 -->
+    <section class="section" id="detail-model-x">
+        <div class="detail-container">
+            <div class="detail-image" style="background-image: url('https://media.ed.edmunds-media.com/tesla/model-x/2026/oem/2026_tesla_model-x_4dr-suv_plaid_fq_oem_2_1600.jpg');">
+                <span></span>
+            </div>
+            <h2 class="detail-title" onclick="goToPage4()">MODEL X</h2>
+            <p class="detail-text">迄今为止最强悍的 SUV。标志性的鹰翼门设计，搭配超大号全景挡风玻璃。它不仅能装下七个人的梦想，还能跑赢绝大多数超级跑车。</p>
+            <div class="specs-grid">
+                <div class="spec-item"><div class="spec-val">2.6s</div><div class="spec-label">百公里加速</div></div>
+                <div class="spec-item"><div class="spec-val">9.9s</div><div class="spec-label">1/4英里加速</div></div>
+                <div class="spec-item"><div class="spec-val">700km</div><div class="spec-label">预估续航</div></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Model Y 详情页 -->
+    <section class="section" id="detail-model-y">
+        <div class="detail-container">
+            <div class="detail-image" style="background-image: url('https://media.ed.edmunds-media.com/tesla/model-y/2026/oem/2026_tesla_model-y_4dr-suv_long-range-launch-series_fq_oem_4_1600.jpg');">
+                <span></span>
+            </div>
+            <h2 class="detail-title" onclick="goToPage4()">MODEL Y</h2>
+            <p class="detail-text">全能的纯电中型 SUV，全球最畅销车型。极简设计融合实用大空间，全景玻璃车顶带来通透视野，是科技与生活最完美的平衡点。</p>
+            <div class="specs-grid">
+                <div class="spec-item"><div class="spec-val">3.7s</div><div class="spec-label">百公里加速</div></div>
+                <div class="spec-item"><div class="spec-val">250km/h</div><div class="spec-label">最高车速</div></div>
+                <div class="spec-item"><div class="spec-val">688km</div><div class="spec-label">CLTC 续航</div></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Cybertruck 详情页 -->
+    <section class="section" id="detail-cybertruck">
+        <div class="detail-container">
+            <div class="detail-image" style="background-image: url('https://media.ed.edmunds-media.com/tesla/cybertruck/2026/oem/2026_tesla_cybertruck_crew-cab-pickup_cyberbeast_fq_oem_1_1600.jpg');">
+                <span></span>
+            </div>
+            <h2 class="detail-title" onclick="goToPage4()">CYBERTRUCK</h2>
+            <p class="detail-text">比卡车更实用，比跑车更迅捷。由超硬 30X 冷轧不锈钢打造的外骨骼装甲，防弹玻璃，无漆车身。它不是来自现在，而是来自赛博朋克 2077。</p>
+            <div class="specs-grid">
+                <div class="spec-item"><div class="spec-val">2.7s</div><div class="spec-label">百公里加速</div></div>
+                <div class="spec-item"><div class="spec-val">4990kg</div><div class="spec-label">牵引能力</div></div>
+                <div class="spec-item"><div class="spec-val">547km</div><div class="spec-label">预估续航</div></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ================= 模态框 (马斯克/起源) ================= -->
+    <div class="modal" id="musk-modal">
+        <div class="modal-content">
+            <span class="close-btn" onclick="closeModal('musk-modal')">&times;</span>
+            <h2 class="modal-title">ELON MUSK</h2>
+            <p class="modal-text">埃隆·马斯克不仅是特斯拉的 CEO 和产品架构师，也是 SpaceX 的创始人。他主导了特斯拉从早期 Roadster 到如今 Cybertruck 的每一次颠覆性创新。</p>
+            <p class="modal-text">他的终极目标是通过电动车、太阳能和储能设备，打破人类对化石燃料的依赖。在特斯拉，他不只是在造车，更是在编写一部关于自动驾驶（FSD）、人工智能和未来出行的硬核科幻小说。</p>
+        </div>
+    </div>
+
+    <div class="modal" id="origin-modal">
+        <div class="modal-content">
+            <span class="close-btn" onclick="closeModal('origin-modal')">&times;</span>
+            <h2 class="modal-title">THE ORIGIN</h2>
+            <p class="modal-text">故事始于 2003 年。一群希望证明电动车比燃油车更好、更快、驾驶乐趣更多的工程师创立了特斯拉。2008 年，第一辆跑车 Roadster 惊艳面世，向世界宣告了电动技术的潜力。</p>
+            <p class="modal-text">从“宏图计划 (Master Plan)”的第一篇章到如今，特斯拉通过 Model S/X 打入高端市场，再用 Model 3/Y 普及电动车，硬生生凭借一己之力，倒逼了全球百年汽车工业的电气化转型。</p>
+        </div>
+    </div>
+
+    <script>
+        // 淡入动画
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                } else {
+                    entry.target.classList.remove('visible');
+                }
+            });
+        }, { threshold: 0.1 });
+        document.querySelectorAll('.fade-up').forEach(el => observer.observe(el));
+
+        // 鼠标视差
+        document.addEventListener('mousemove', (e) => {
+            const logo = document.getElementById('hero-logo');
+            if(logo) {
+                const xAxis = (window.innerWidth / 2 - e.pageX) / 40;
+                const yAxis = (window.innerHeight / 2 - e.pageY) / 40;
+                logo.style.transform = `translate(${xAxis}px, ${yAxis}px)`;
+            }
+        });
+
+        // 跳转到车型详情页 (平滑滚动)
+        function goToDetail(detailId) {
+            document.getElementById(detailId).scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // 返回车型列表页 (page4)
+        function goToPage4() {
+            document.getElementById('page4').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // 模态框控制 (仅用于马斯克/起源)
+        function openModal(modalId) {
+            document.getElementById(modalId).classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('active');
+            document.body.style.overflow = '';
+        }
+        document.querySelectorAll('.modal').forEach(modal => {
+            modal.addEventListener('click', function(e) {
+                if (e.target === this) {
+                    this.classList.remove('active');
+                    document.body.style.overflow = '';
+                }
+            });
+        });
+    </script>
+</body>
+</html>
