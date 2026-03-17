@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TESLA - THE CYBER FLEET v3.0</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --neon-red: #ff2a2a;
+            --neon-blue: #00d2ff;
+            --glass-bg: rgba(10, 10, 10, 0.9);
+            --glass-border: rgba(255, 255, 255, 0.1);
+        }
+
+        body, html { 
+            margin: 0; padding: 0; 
+            font-family: 'Rajdhani', sans-serif; 
+            background: #000; color: #fff; 
+            overflow-x: hidden; scroll-behavior: smooth;
+        }
+
+        ::-webkit-scrollbar { display: none; }
+
+        /* --- 章节排版 --- */
+        section { 
+            min-height: 100vh; width: 100vw; 
+            display: flex; align-items: center; justify-content: center; 
+            position: relative; overflow: hidden; padding: 100px 0;
+        }
+        
+        .content-block { width: 85%; max-width: 1200px; z-index: 10; text-align: center; }
+        h1 { font-family: 'Orbitron', sans-serif; font-size: 8vw; letter-spacing: 15px; margin: 0; }
+        h2 { font-family: 'Orbitron', sans-serif; font-size: 3rem; color: var(--neon-blue); margin-bottom: 30px; }
+        p { font-size: 1.1rem; line-height: 1.8; color: #bbb; text-align: justify; }
+
+        /* 故障字效 */
+        .glitch { position: relative; }
+        .glitch::before, .glitch::after {
+            content: attr(data-text); position: absolute; top: 0; left: 0; width: 100%; height: 100%; opacity: 0.8;
+        }
+        .glitch::before { left: 2px; text-shadow: -2px 0 var(--neon-red); animation: glitch-anim 2s infinite linear alternate-reverse; }
+        .glitch::after { left: -2px; text-shadow: -2px 0 var(--neon-blue); animation: glitch-anim 3s infinite linear alternate-reverse; }
+        @keyframes glitch-anim { 0% { clip-path: inset(20% 0 80% 0); } 20% { clip-path: inset(60% 0 10% 0); } 100% { clip-path: inset(30% 0 20% 0); } }
+
+        /* --- 严整的 3x2 网格 --- */
+        .model-grid { 
+            display: grid; 
+            grid-template-columns: repeat(3, 1fr); /* 锁定三列 */
+            gap: 25px; margin-top: 50px;
+        }
+        .model-card { 
+            background: rgba(255,255,255,0.03); padding: 30px; border: 1px solid var(--glass-border); 
+            transition: 0.4s; cursor: pointer; backdrop-filter: blur(10px);
+        }
+        .model-card:hover { border-color: var(--neon-red); transform: translateY(-10px); background: rgba(255,42,42,0.05); }
+        .model-card img { width: 100%; height: 150px; object-fit: contain; margin-bottom: 20px; }
+        .model-card h3 { font-family: 'Orbitron'; font-size: 1.2rem; letter-spacing: 2px; }
+
+        /* --- 弹窗样式重构 --- */
+        .modal-overlay {
+            position: fixed; inset: 0; background: rgba(0,0,0,0.95); z-index: 1000;
+            opacity: 0; pointer-events: none; transition: 0.5s; display: flex; align-items: center; justify-content: center;
+        }
+        .modal-overlay.active { opacity: 1; pointer-events: auto; }
+        .modal-content {
+            background: var(--glass-bg); border: 1px solid var(--neon-blue); width: 90vw; max-width: 1100px;
+            padding: 50px; display: flex; gap: 40px; position: relative;
+        }
+        .modal-left { flex: 1.2; }
+        .modal-right { flex: 0.8; border-left: 1px solid rgba(255,255,255,0.1); padding-left: 40px; }
+        .close-btn { position: absolute; top: 20px; right: 30px; font-size: 2.5rem; cursor: pointer; color: #555; }
+        .spec-row { display: flex; justify-content: space-between; border-bottom: 1px solid rgba(255,255,255,0.05); padding: 12px 0; }
+        .spec-label { color: #888; text-transform: uppercase; font-size: 0.8rem; }
+        .spec-value { font-family: 'Orbitron'; color: var(--neon-blue); font-size: 1.2rem; }
+
+        /* 背景流字 */
+        .bg-huge-text { position: absolute; font-size: 15vw; opacity: 0.02; white-space: nowrap; z-index: 1; font-weight: 900; font-family: 'Orbitron'; pointer-events: none; }
+    </style>
+</head>
+<body>
+
+    <section id="sec-hero">
+        <div class="bg-huge-text" style="left: 0;">ADAPTIVE</div>
+        <div class="content-block">
+            <h1 class="glitch" data-text="TESLA">TESLA</h1>
+            <p style="text-align: center; color: var(--neon-blue);">加速全球向可持续能源的转变</p>
+        </div>
+    </section>
+
+    <section id="sec-musk">
+        <div class="bg-huge-text" style="right: 0;">ARCHITECT</div>
+        <div class="content-block">
+            <h2 style="text-align: left;">THE ARCHITECT // 埃隆·马斯克</h2>
+            <div style="display: flex; gap: 40px; align-items: flex-start;">
+                <p style="flex: 2;">
+                    埃隆·马斯克（Elon Musk）并非只是特斯拉的 CEO，他被视为当代现实版的“钢铁侠”。他的思考方式深受“第一性原理”（First Principles Thinking）的影响，这种逻辑要求将复杂问题拆解为最基本的物理事实，而非通过类比进行思考。这种极端的理性让他敢于在 2003 年挑战底特律的百年燃油车帝国。<br><br>
+                    他的人生轨迹是一场对人类文明续航能力的豪赌。除了主导特斯拉从 Roadster 到 Cybertruck 的每一次技术跨越，他同时掌管着旨在让人类成为多行星物种的 SpaceX，以及试图实现脑机接口的 Neuralink。他推崇一种“硬核”（Hardcore）的工作文化，他曾多次睡在特斯拉弗里蒙特工厂的在地板上，亲自监督 Model 3 的产能地狱。对他而言，特斯拉不仅仅是一家汽车公司，它是全球能源互联网的基础。他正以一种近乎疯狂的执行力，将科幻小说中的未来强行拖入现实。他的终极愿景是在火星建立自给自足的城市，而特斯拉提供的能源存储方案与电动运输技术，正是这一宏伟拼图的关键一角。
+                </p>
+                <div style="flex: 1; background: rgba(255,42,42,0.1); padding: 20px; border-left: 3px solid var(--neon-red);">
+                    <h4 style="color: var(--neon-red); margin-top:0;">档案摘要</h4>
+                    <ul style="list-style: none; padding: 0; font-size: 0.9rem; color: #ddd; line-height: 2;">
+                        <li>• 首席战略执行官 / Technoking</li>
+                        <li>• PayPal 黑帮成员</li>
+                        <li>• 第一性原理奠基人</li>
+                        <li>• 跨行星生存计划发起者</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="sec-origin">
+        <div class="bg-huge-text" style="left: 0;">GENESIS</div>
+        <div class="content-block">
+            <h2 style="color: var(--neon-red);">ORIGIN // 特斯拉起源</h2>
+            <p>
+                特斯拉的故事始于 2003 年。当时通用汽车强行回收并销毁了其所有的 EV1 电动汽车，这一举动激怒了硅谷的工程师。马丁·艾伯哈德和马克·塔彭宁创立了特斯拉，随后埃隆·马斯克注资并领导了 A 轮融资。特斯拉的名字致敬了伟大的物理学家尼古拉·特斯拉，其 logo 代表着电动机定子的横截面。<br><br>
+                2006 年，马斯克发布了著名的“特斯拉秘密宏图（Master Plan）”：第一步，打造一款高性能、高价格的超级跑车（Roadster）证明电动车的魅力；第二步，用赚到的钱开发一款价格减半、产量更高的豪华轿车（Model S）；第三步，开发一款更平价的大众车型（Model 3）；第四步，在提供上述产品的同时，提供零排放的发电方案。今天，特斯拉已经走过了“产能地狱”，不仅实现了这一蓝图，更通过超级工厂（Gigafactory）和自研的 4680 电池，彻底重塑了全球供应链。这不仅是关于电池和电机的竞争，更是关于软件定义汽车、全自动驾驶（FSD）以及分布式能源网络的革命。
+            </p>
+        </div>
+    </section>
+
+    <section id="sec-fleet">
+        <div class="bg-huge-text" style="right: 0;">THE FLEET</div>
+        <div class="content-block">
+            <h2>THE FLEET // 全系矩阵</h2>
+            <div class="model-grid">
+                <div class="model-card" onclick="openModal('ms')">
+                    <img src="https://digitalassets.tesla.com/tesla-contents/image/upload/f_auto,q_auto/Model-S-Main-Hero-Desktop-LHD.png" alt="Model S">
+                    <h3>MODEL S</h3>
+                </div>
+                <div class="model-card" onclick="openModal('m3')">
+                    <img src="https://digitalassets.tesla.com/tesla-contents/image/upload/f_auto,q_auto/Model-3-Main-Hero-Desktop-LHD.png" alt="Model 3">
+                    <h3>MODEL 3</h3>
+                </div>
+                <div class="model-card" onclick="openModal('mx')">
+                    <img src="https://digitalassets.tesla.com/tesla-contents/image/upload/f_auto,q_auto/Model-X-Main-Hero-Desktop-LHD.png" alt="Model X">
+                    <h3>MODEL X</h3>
+                </div>
+                <div class="model-card" onclick="openModal('my')">
+                    <img src="https://media.ed.edmunds-media.com/tesla/model-y/2026/oem/2026_tesla_model-y_4dr-suv_long-range-launch-series_fq_oem_4_1600.jpg" alt="Model Y">
+                    <h3>MODEL Y</h3>
+                </div>
+                <div class="model-card" onclick="openModal('ct')">
+                    <img src="https://media.ed.edmunds-media.com/tesla/cybertruck/2026/oem/2026_tesla_cybertruck_crew-cab-pickup_cyberbeast_fq_oem_1_1600.jpg" alt="Cybertruck">
+                    <h3>CYBERTRUCK</h3>
+                </div>
+                <div class="model-card" onclick="openModal('rd')">
+                    <img src="https://img.supermoto8.com/images/article/16a65bebc1c838b1dee9d7a37da835552.jpg" alt="Roadster">
+                    <h3>ROADSTER</h3>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="modal-overlay" id="modal-container">
+        <div class="modal-content">
+            <span class="close-btn" onclick="closeModal()">×</span>
+            <div class="modal-left">
+                <h2 id="m-title">TITLE</h2>
+                <p id="m-desc">Description goes here.</p>
+                <div id="m-tech" style="margin-top: 30px; font-style: italic; color: var(--neon-red);"></div>
+            </div>
+            <div class="modal-right" id="m-specs">
+                </div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <script>
+        const carData = {
+            ms: {
+                title: "MODEL S PLAID",
+                desc: "超越性能极限。Plaid 版搭载三电机全轮驱动系统，扭矩矢量控制，以及碳纤维转子套电机，可在整个加速过程中保持峰值功率。它是世界上加速最快的量产车之一。",
+                tech: "// 搭载 17 英寸可左右调节倾斜角度的中控屏幕，具备 10 万亿次浮点运算能力。",
+                specs: { "0-100km/h": "2.1s", "最高时速": "322km/h", "马力": "1,020hp", "续航": "715km", "风阻": "0.208Cd" }
+            },
+            m3: {
+                title: "MODEL 3 PERFORMANCE",
+                desc: "专为驾驶者设计。全新的内外饰设计，更静谧的座舱，以及显著提升的空气动力学效率。Performance 版提供赛道模式 V3，让您在赛道上尽情挥洒。",
+                tech: "// 采用全新环抱式座舱和 256 色氛围灯系统。",
+                specs: { "0-100km/h": "3.1s", "最高时速": "261km/h", "整备质量": "1,851kg", "续航": "623km", "悬架": "自适应阻尼" }
+            },
+            mx: {
+                title: "MODEL X PLAID",
+                desc: "不仅是 SUV。拥有量产 SUV 中极低的风阻系数。独特的鹰翼门设计让上下车更便捷，即使在狭窄车位也能轻松进出。",
+                tech: "// 标配 HEPA 空气过滤系统，有效阻隔 99.97% 的颗粒物。",
+                specs: { "0-100km/h": "2.6s", "最高时速": "262km/h", "储物空间": "2,614L", "续航": "664km", "座椅": "可选 6 座布局" }
+            },
+            my: {
+                title: "MODEL Y",
+                desc: "全球最畅销车型。多功能性与安全性的结合。拥有超高的离地间隙和视野，同时保持了轿车般的精准操控。它是目前市场上最均衡的纯电 SUV。",
+                tech: "// 采用一体压铸技术，大幅减少零部件数量，提升车身强度。",
+                specs: { "0-100km/h": "3.7s", "最高时速": "250km/h", "续航": "688km", "储物": "2,158L", "驱动": "双电机全轮驱动" }
+            },
+            ct: {
+                title: "CYBERTRUCK",
+                desc: "坚不可摧的未来。采用超硬 30X 冷轧不锈钢外骨骼车身，装甲玻璃。这不是一辆普通的皮卡，它是移动的赛博堡垒。拥有 48V 低压架构和线控转向。",
+                tech: "// 搭载 Powershare 技术，车辆可为其他电器甚至家庭供电。",
+                specs: { "0-100km/h": "2.7s", "续航": "547km", "牵引能力": "4,990kg", "有效载荷": "1,134kg", "材质": "30X 不锈钢" }
+            },
+            rd: {
+                title: "ROADSTER 2.0",
+                desc: "打破纪录的超跑。作为特斯拉的性能巅峰，旨在终结内燃机跑车的统治。可选装 SpaceX 推进器套装，利用冷气推进器实现不可思议的转弯和起步。",
+                tech: "// 它是特斯拉的图腾，代表着人类交通工具的极致物理边界。",
+                specs: { "0-100km/h": "2.1s", "最高时速": "400km/h+", "轮上扭矩": "10,000Nm", "续航": "1,000km", "驱动": "三电机" }
+            }
+        };
+
+        function openModal(carKey) {
+            const data = carData[carKey];
+            document.getElementById('m-title').innerText = data.title;
+            document.getElementById('m-desc').innerText = data.desc;
+            document.getElementById('m-tech').innerText = data.tech;
+            
+            let specHtml = "";
+            for (let [label, val] of Object.entries(data.specs)) {
+                specHtml += `<div class="spec-row"><span class="spec-label">${label}</span><span class="spec-value">${val}</span></div>`;
+            }
+            document.getElementById('m-specs').innerHTML = specHtml;
+            document.getElementById('modal-container').classList.add('active');
+        }
+
+        function closeModal() { document.getElementById('modal-container').classList.remove('active'); }
+
+        // GSAP 动画逻辑
+        gsap.registerPlugin(ScrollTrigger);
+        gsap.utils.toArray('.bg-huge-text').forEach((text, i) => {
+            gsap.to(text, { x: (i % 2 === 0 ? -300 : 300), scrollTrigger: { trigger: text.parentElement, scrub: 1 } });
+        });
+    </script>
+</body>
+</html>
